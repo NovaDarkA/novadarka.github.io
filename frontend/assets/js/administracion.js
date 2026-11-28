@@ -1,5 +1,5 @@
 import {localizeCatalogRecord,catalogLabel} from "./catalog-labels.js";
-import {modules,mutationBody,orderCustomerName} from "./admin-client.js";
+import {modules,mutationBody,orderCustomerName,linkedCustomerName} from "./admin-client.js";
  const links=[...document.querySelectorAll("[data-module]")],panels=[...document.querySelectorAll("[data-module-panel]")];
  const dialog=document.getElementById("admin-dialog"),content=document.getElementById("admin-dialog-content"),commit=document.getElementById("admin-commit"),message=document.getElementById("admin-dialog-message"),heading=document.querySelector(".management-status strong"),notice=document.querySelector(".management-status p");
  const errorBanner=document.querySelector(".management-status");
@@ -34,16 +34,16 @@ import {modules,mutationBody,orderCustomerName} from "./admin-client.js";
   const restricted=employeeMode&&selected==="empleados";actionGroup.hidden=selected==="clientes"||selected==="pedidos"||restricted;document.documentElement.dataset.activeAdminModule=selected;if(readOnlyNote)readOnlyNote.hidden=!restricted;for(const b of buttons){b.hidden=actionGroup.hidden;b.disabled=!ready||busy||isReadOnly(selected)||(b.dataset.adminAction!=="add"&&!records.length);}
   orderActions.hidden=selected!=="pedidos";for(const b of orderActions.querySelectorAll("button"))b.disabled=!ready||busy||chosen?.estado!=="pendiente";
  }
- const displayValue=(row,key)=>selected==="pedidos"&&key==="id_cliente"?orderCustomerName(row):key==="id_producto"?(catalogLabel(row.producto?.nom_prod)||"Producto no disponible"):row[key];
+ const displayValue=(row,key)=>selected==="clientes"&&key==="id_doe"?linkedCustomerName(row):selected==="pedidos"&&key==="id_cliente"?orderCustomerName(row):key==="id_producto"?(catalogLabel(row.producto?.nom_prod)||"Producto no disponible"):row[key];
  function render(){
   const panel=document.getElementById(selected),m=modules[selected],body=panel.querySelector("tbody"),query=panel.querySelector('input[type="search"]').value.toLowerCase(),sort=panel.querySelector(".admin-filters select").value;
-  const filtered=records.filter(r=>[...Object.values(r),...Object.values(r.usuario||{}),r.producto?.nom_prod, catalogLabel(r.producto?.nom_prod),...(selected==="pedidos"?[orderCustomerName(r)]:[])].some(v=>String(v??"").toLowerCase().includes(query)));
+  const filtered=records.filter(r=>[...Object.values(r),...Object.values(r.usuario||{}),r.producto?.nom_prod, catalogLabel(r.producto?.nom_prod),...(selected==="pedidos"?[orderCustomerName(r)]:selected==="clientes"?[linkedCustomerName(r)]:[])].some(v=>String(v??"").toLowerCase().includes(query)));
   if(sort)filtered.sort((a,b)=>typeof displayValue(a,sort)==="number"&&typeof displayValue(b,sort)==="number"?displayValue(a,sort)-displayValue(b,sort):String(displayValue(a,sort)??"").localeCompare(String(displayValue(b,sort)??""),"es",{numeric:true}));
   body.replaceChildren();
   if(!filtered.length){const tr=node("tr"),td=node("td","admin-empty",ready?"Sin registros disponibles.":"Consultando registros…");td.colSpan=m.fields.length+2+(selected==="empleados"?2:0);tr.append(td);body.append(tr);}
   for(const row of filtered){
    const tr=node("tr"),td=node("td"),radio=node("input");radio.type="radio";radio.name="selected-"+selected;radio.checked=chosen?.[m.id]===row[m.id];radio.setAttribute("aria-label","Seleccionar registro "+row[m.id]);radio.addEventListener("change",()=>{chosen=row;controls();});td.append(radio);tr.append(td,node("td",null,String(row[m.id])));
-   for(const [key,,type] of m.fields){const val=displayValue(row,key);tr.append(node("td",null,val==null?"—":type==="bool"?val?"Sí":"No":String(val)));if(selected==="empleados"&&key==="id_doe"){const u=row.usuario;tr.append(node("td",null,u?[u.nombre,u.ap,u.am].filter(Boolean).join(" ")||"—":"—"),node("td",null,u?.mail||"—"));}}
+   for(const [key,,type] of m.fields){const val=displayValue(row,key);const cell=node("td",null,val==null?"—":type==="bool"?val?"Sí":"No":String(val));if((selected==="clientes"&&key==="id_doe")||(selected==="pedidos"&&key==="id_cliente"))cell.setAttribute("data-no-translate","");tr.append(cell);if(selected==="empleados"&&key==="id_doe"){const u=row.usuario;tr.append(node("td",null,u?[u.nombre,u.ap,u.am].filter(Boolean).join(" ")||"—":"—"),node("td",null,u?.mail||"—"));}}
    body.append(tr);
   }
   panel.querySelector(".admin-count").textContent=ready?filtered.length+" registro(s) en esta página":"Sin conexión";

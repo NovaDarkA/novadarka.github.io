@@ -60,7 +60,7 @@ export const modules={
     "fields": [
       [
         "id_doe",
-        "Usuario asociado",
+        "Nombre",
         "ref",
         "usuarios",
         true
@@ -275,7 +275,9 @@ export function mutationBody(key,values,original=null){
  return out;
 }
 
-export function orderCustomerName(row){
- const u=row.cliente?.usuario;
+function customerFullName(u){
  return [u?.nombre,u?.ap,u?.am].filter(v=>typeof v==="string"&&v.trim()).map(v=>v.trim()).join(" ")||"—";
 }
+
+export function orderCustomerName(row){return customerFullName(row.cliente?.usuario);}
+export function linkedCustomerName(row){return customerFullName(row.usuario);}
