@@ -63,7 +63,7 @@ test("all visible product cards have a selection link with a known product", asy
   for(const page of ["index.html","coleccion.html"]){
     const html=await read(page);
     const cards=[...html.matchAll(/<(article|li) class="(?:flash-card|best-item|product-card)"[^>]*>([\s\S]*?)<\/\1>/g)];
-    assert.equal(cards.length,page==="index.html"?10:4);
+    assert.equal(cards.length,page==="index.html"?8:4);
     for(const card of cards){const match=card[2].match(/href="\/sorprendeme\?producto=([^"]+)"/);assert.ok(match);assert.ok(getProduct(match[1]));}
   }
 });
@@ -152,3 +152,14 @@ test("user management is removed from the web interface but internal references 
 test("cart and checkout show an estimated arrival date instead of technical notes",async()=>{for(const page of ["carrito.html","pedido.html"]){const html=await read(page);assert.match(html,/data-delivery-estimate/);assert.doesNotMatch(html,/<dd>Por calcular<\/dd>|Los precios, tallas, disponibilidad y envío se confirmarán|El servidor confirma el importe al registrar el pedido/);}});
 
 test("orders omit the generic toolbar but retain order state actions",async()=>{const html=await read("administracion.html"),js=await read("js/administracion.js"),css=await read("css/management.css");assert.match(js,/actionGroup\.hidden=selected==="clientes"\|\|selected==="pedidos"\|\|restricted/);assert.match(css,/html\[data-active-admin-module="pedidos"\][^{}]+\{display:none!important\}/);assert.match(html,/data-order-state="entregado"/);assert.match(html,/data-order-state="cancelado"/);});
+
+ test("home featured photo grid contains only the four selected products in order",async()=>{
+ const html=await read("index.html"),js=await read("js/home-catalog.js");
+ const ids=["flexible-sneakers-gray","sport-orange-white","martin-dingman-brown","casual-boots-brown"];
+ const section=html.match(/<ul class="best-grid">([\s\S]*?)<\/ul>/)[1];
+ assert.deepEqual([...section.matchAll(/href="\/sorprendeme\?producto=([^"]+)"/g)].map(m=>m[1]),ids);
+ const selection=js.match(/const bestProducts=(\[[^\n]+?\])\.map\(id=>PRODUCTS\[id\]\)\.filter\(Boolean\);/);
+ assert.ok(selection);assert.deepEqual(JSON.parse(selection[1]),ids);
+ assert.match(js,/render\(best,"\.best-item",bestProducts\)/);
+ assert.match(js,/render\(flash,"\.flash-card",products\)/);
+});

@@ -15,8 +15,9 @@ function render(grid,selector,items){
 }
 render(flash,".flash-card",products);
 flash.dataset.renderedProducts=String(products.length);
-render(best,".best-item",products);
-best.dataset.renderedProducts=String(products.length);
+const bestProducts=["flexible-sneakers-gray","sport-orange-white","martin-dingman-brown","casual-boots-brown"].map(id=>PRODUCTS[id]).filter(Boolean);
+render(best,".best-item",bestProducts);
+best.dataset.renderedProducts=String(bestProducts.length);
 document.querySelector(".best-stars")?.remove();
 document.querySelector("#best-title").textContent="Explora nuestros productos";
 const buy=document.querySelector(".best-actions .best-btn");
