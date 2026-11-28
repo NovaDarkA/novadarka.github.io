@@ -274,3 +274,8 @@ export function mutationBody(key,values,original=null){
  const out={};for(const field of modules[key].fields){const k=field[0];if(original&&k==="id_doe")continue;const v=fieldValue(field,values[k]);if(!original||v!==(original[k]??null))out[k]=v;}
  return out;
 }
+
+export function orderCustomerName(row){
+ const u=row.cliente?.usuario;
+ return [u?.nombre,u?.ap,u?.am].filter(v=>typeof v==="string"&&v.trim()).map(v=>v.trim()).join(" ")||"—";
+}
