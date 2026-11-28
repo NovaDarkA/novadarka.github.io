@@ -47,7 +47,6 @@
 .management-actions [data-admin-action=add]:hover{background:#872020}
 .management-panel [data-module-panel]{padding:20px;min-width:0}
 .admin-panel-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:20px}
-.admin-panel-heading h2{font-size:20px;font-weight:500;margin-bottom:6px}
 .admin-panel-heading p{font-size:12px;line-height:1.6;color:var(--admin-muted)}
 .admin-count{font-size:11px;color:var(--admin-muted);border:1px solid var(--admin-line);border-radius:20px;padding:7px 10px;white-space:nowrap}
 .admin-filters{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) auto;gap:10px;align-items:end;margin-bottom:16px}

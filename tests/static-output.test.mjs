@@ -163,3 +163,5 @@ test("orders omit the generic toolbar but retain order state actions",async()=>{
  assert.match(js,/render\(best,"\.best-item",bestProducts\)/);
  assert.match(js,/render\(flash,"\.flash-card",products\)/);
 });
+
+test("all seven admin modules use one workspace title without repeated headings",async()=>{const html=await read("administracion.html");for(const id of ["productos","clientes","ventas","empleados","proveedores","variantes","pedidos"]){const section=html.split('<section id="'+id+'"')[1].split("</section>")[0];assert.match(section,/aria-labelledby="admin-workspace-title"/);assert.doesNotMatch(section,/<h2\b/);assert.match(section,/<div class="admin-panel-heading"><div><p>[^<]+<\/p>/);assert.match(section,/class="admin-count"/);}assert.equal([...html.matchAll(/id="admin-workspace-title"/g)].length,1);});
