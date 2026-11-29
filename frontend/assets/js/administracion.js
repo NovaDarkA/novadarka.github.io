@@ -1,5 +1,5 @@
 import {localizeCatalogRecord,catalogLabel} from "./catalog-labels.js";
-import {modules,mutationBody} from "./admin-client.js";
+import {modules,mutationBody,linkedCustomerName,orderCustomerName} from "./admin-client.js";
  const links=[...document.querySelectorAll("[data-module]")],panels=[...document.querySelectorAll("[data-module-panel]")];
  const dialog=document.getElementById("admin-dialog"),content=document.getElementById("admin-dialog-content"),commit=document.getElementById("admin-commit"),message=document.getElementById("admin-dialog-message"),heading=document.querySelector(".management-status strong"),notice=document.querySelector(".management-status p");
  const errorBanner=document.querySelector(".management-status");
@@ -43,10 +43,10 @@ import {modules,mutationBody} from "./admin-client.js";
   const restricted=employeeMode&&selected==="empleados";actionGroup.hidden=selected==="clientes"||selected==="pedidos"||restricted;document.documentElement.dataset.activeAdminModule=selected;if(readOnlyNote)readOnlyNote.hidden=!restricted;for(const b of buttons){b.hidden=actionGroup.hidden;b.disabled=!ready||busy||isReadOnly(selected)||(b.dataset.adminAction!=="add"&&!records.length);}
   orderActions.hidden=selected!=="pedidos";for(const b of orderActions.querySelectorAll("button"))b.disabled=!ready||busy||chosen?.estado!=="pendiente";
  }
- const displayValue=(row,key)=>key==="id_producto"?(catalogLabel(row.producto?.nom_prod)||"Producto no disponible"):row[key];
+ const displayValue=(row,key)=>selected==="clientes"&&key==="id_doe"?linkedCustomerName(row):selected==="pedidos"&&key==="id_cliente"?orderCustomerName(row):key==="id_producto"?(catalogLabel(row.producto?.nom_prod)||"Producto no disponible"):row[key];
  function render(){
   const panel=document.getElementById(selected),m=modules[selected],body=panel.querySelector("tbody"),query=panel.querySelector('input[type="search"]').value.toLowerCase(),sort=panel.querySelector(".admin-filters select").value;
-  const filtered=records.filter(r=>[...Object.values(r),...Object.values(r.usuario||{}),r.producto?.nom_prod, catalogLabel(r.producto?.nom_prod)].some(v=>String(v??"").toLowerCase().includes(query)));
+  const filtered=records.filter(r=>[...Object.values(r),...Object.values(r.usuario||{}),...Object.values(r.cliente?.usuario||{}),r.producto?.nom_prod,catalogLabel(r.producto?.nom_prod)].some(v=>String(v??"").toLowerCase().includes(query)));
   if(sort)filtered.sort((a,b)=>typeof displayValue(a,sort)==="number"&&typeof displayValue(b,sort)==="number"?displayValue(a,sort)-displayValue(b,sort):String(displayValue(a,sort)??"").localeCompare(String(displayValue(b,sort)??""),"es",{numeric:true}));
   body.replaceChildren();
   if(!filtered.length){const tr=node("tr"),td=node("td","admin-empty",ready?"Sin registros disponibles.":"Consultando registros…");td.colSpan=visibleFields(selected).length+2+(selected==="empleados"?(employeeMode?1:2):0);tr.append(td);body.append(tr);}
