@@ -20,10 +20,10 @@ No se asignan porcentajes de calificación escolar. La calificación corresponde
 | Editar en al menos 2 tablas (30%) | `src/services/admin.js` permite PATCH en módulos autorizados; panel administrativo. Tablas operativas: producto, proveedor, venta y producto_variante. | IMPLEMENTADO / POR VALIDAR con registros de prueba |
 | Login funcionando (20%) | `api/login.ts`, `src/services/session.js`, Supabase Auth y cookie HttpOnly. | IMPLEMENTADO / POR VALIDAR en despliegue de la rama |
 | Mostrar datos del usuario que inició sesión | `api/profile.ts`, `src/services/profile.js`, `frontend/assets/js/account.js`. | IMPLEMENTADO / POR VALIDAR con cuenta real |
-| Proteger pantallas sin sesión | `api/admin-page.ts` protege administración y panel de empleado. `api/admin-page.ts` protege cuenta, carrito y pedido; `scripts/build-static.mjs --protected` omite esas páginas del build público. | IMPLEMENTADO EN RAMA / PENDIENTE CI Y PRUEBA DE VISTA PREVIA |
+| Proteger pantallas sin sesión | `api/admin-page.ts` protege administración y panel de empleado. `api/admin-page.ts` protege cuenta, carrito y pedido; `scripts/build-static.mjs --protected` omite esas páginas del build público. | IMPLEMENTADO EN RAMA / CI APROBADA / PENDIENTE PRUEBA MANUAL DE VISTA PREVIA (Vercel exige autenticación y no permite el smoke anónimo desde GitHub Actions) |
 | INSERT, UPDATE y DELETE sobre registros | Validación de payload y operaciones de backend en `src/services/admin.js`; permisos por rol y RLS en migraciones. | IMPLEMENTADO / POR VALIDAR con dos tablas reales de prueba |
-| Disparadores | Migraciones crean `pedido_detalle_validar`, `pedido_detalle_total`, `sincronizar_rol_empleado`, `variante_nombre_producto` y `shoefit_registrar_cliente`. | EXISTENTES EN SUPABASE / PENDIENTE PRUEBA AUTOMATIZADA DE LA NUEVA MIGRACIÓN |
-| Procedimientos almacenados | `shoefit_private.recalcular_total_pedido`. | EXISTENTE EN SUPABASE / PENDIENTE PRUEBA DE EJECUCIÓN EN CI |
+| Disparadores | Migraciones crean `pedido_detalle_validar`, `pedido_detalle_total`, `sincronizar_rol_empleado`, `variante_nombre_producto` y `shoefit_registrar_cliente`. | EXISTENTES EN SUPABASE / COMPROBADOS POR LAS PRUEBAS SQL DE CI |
+| Procedimientos almacenados | `shoefit_private.recalcular_total_pedido`. | EXISTENTE EN SUPABASE / EJECUCIÓN COMPROBADA EN database/checks/02_integrity_rls.sql |
 | Registros con JOIN | Vistas `v_pedido_detalle`, `v_catalogo_proveedor` y relaciones PostgREST en las consultas administrativas. | IMPLEMENTADO / POR VALIDAR CON CONSULTAS DE DEMOSTRACIÓN |
 
 ### Seguridad de roles — corrección incluida en esta rama
@@ -37,7 +37,7 @@ La migración `20261129000000_shoefit_employee_data_access_hardening.sql`:
 - elimina la política de escritura general de empleados sobre clientes;
 - conserva las operaciones de empleados en productos, proveedores, ventas e inventario.
 
-La migración está versionada en esta rama. **No se considera aplicada a Supabase de producción hasta que se apruebe y ejecute expresamente.**
+La migración está versionada en esta rama y las pruebas de PostgreSQL desechable pasaron en GitHub Actions. **No se considera aplicada a Supabase de producción hasta que se apruebe y ejecute expresamente.**
 
 ## Programación Web Unidad 5 / Taller de Bases de Datos Unidad 6
 
@@ -56,7 +56,7 @@ La migración está versionada en esta rama. **No se considera aplicada a Supaba
 3. Prueba de idioma: `tests/language.test.mjs` incluida en `npm test`.
 4. Prueba de acceso de empleados: `database/checks/06_employee_access_hardening.sql`.
 5. Prueba manual en Vercel Preview con una cuenta de cada rol.
-6. Prueba real de correo: iniciar sesión y comprobar recepción en la bandeja del usuario.
+6. Prueba real de correo: iniciar sesión y comprobar recepción en la bandeja del usuario. La clave Resend/Brevo aún no está configurada.
 7. Comprobación final de que el commit desplegado corresponde al PR aprobado.
 
 ## Bloqueos externos
