@@ -64,3 +64,6 @@ La migración está versionada en esta rama y las pruebas de PostgreSQL desechab
 - El propietario debe generar una clave de Resend o Brevo y configurarla directamente en Vercel. No se debe compartir la clave en el chat ni guardarla en Git.
 - La migración de seguridad debe pasar primero en PostgreSQL desechable. Después se solicitará confirmación antes de aplicarla a la instancia Supabase de producción.
 - La exposición individual se debe ensayar; el código no puede demostrar expresión oral ni corporal.
+
+
+La preparación de la exposición individual está documentada en [`docs/presentation-guide.md`](presentation-guide.md). Su checklist debe completarse y ensayarse; el documento no equivale a una evaluación aprobada.
