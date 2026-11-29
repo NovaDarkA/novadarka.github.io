@@ -4,7 +4,7 @@ do $test$
 declare
   emp_a uuid:=gen_random_uuid(); emp_b uuid:=gen_random_uuid();
   cli_a uuid:=gen_random_uuid(); cli_b uuid:=gen_random_uuid(); adm uuid:=gen_random_uuid();
-  u_emp_a integer; u_emp_b integer; u_cli_a integer; u_cli_b integer;
+  u_emp_a integer; u_emp_b integer; u_cli_a integer; u_cli_b integer; u_adm integer;
   e_emp_a integer; e_emp_b integer; c_cli_a integer; product_id integer; variant_id integer;
   n integer;
 begin
@@ -17,6 +17,7 @@ begin
   select id_user into strict u_emp_b from public.usuario where auth_id=emp_b;
   select id_user into strict u_cli_a from public.usuario where auth_id=cli_a;
   select id_user into strict u_cli_b from public.usuario where auth_id=cli_b;
+  select id_user into strict u_adm from public.usuario where auth_id=adm;
   update public.usuario set rolez='administrador' where auth_id=adm;
   insert into public.empleado(id_doe,puesto,salario) values(u_emp_a,'Ventas A',1000) returning id_empleado into e_emp_a;
   insert into public.empleado(id_doe,puesto,salario) values(u_emp_b,'Ventas B',2000) returning id_empleado into e_emp_b;
@@ -50,7 +51,7 @@ begin
   if n<>1 then raise exception 'FAIL other employee user row visible'; end if;
   select count(*) into n from public.usuario where rolez='cliente';
   if n<>2 then raise exception 'FAIL customer references unavailable to employee'; end if;
-  if exists(select 1 from public.usuario where auth_id=adm) then raise exception 'FAIL admin user row visible to employee'; end if;
+  if exists(select 1 from public.usuario where id_user=u_adm) then raise exception 'FAIL admin user row visible to employee'; end if;
   select count(*) into n from public.cliente;
   if n<>2 then raise exception 'FAIL employee cannot read only customer references: %',n; end if;
   if exists(select 1 from public.cliente where id_doe in (u_emp_a,u_emp_b)) then raise exception 'FAIL employee-linked client profiles visible'; end if;
@@ -66,6 +67,10 @@ begin
   begin
     perform public.shoefit_admin_empleados();
     raise exception 'FAIL employee called administrator employee RPC';
+  exception when insufficient_privilege then null; end;
+  begin
+    perform public.shoefit_admin_usuarios();
+    raise exception 'FAIL employee called administrator users RPC';
   exception when insufficient_privilege then null; end;
   update public.producto_variante set existencias=4 where id_variante=variant_id;
   get diagnostics n=row_count;
