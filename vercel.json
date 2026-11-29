@@ -5,9 +5,24 @@
   "functions": {
     "api/admin-page.ts": {
       "includeFiles": "frontend/pages/administracion/administracion.html"
+    },
+    "api/customer-page.ts": {
+      "includeFiles": "frontend/**/*.html"
     }
   },
   "rewrites": [
+    {
+      "source": "/cuenta",
+      "destination": "/api/customer-page?page=cuenta"
+    },
+    {
+      "source": "/carrito",
+      "destination": "/api/customer-page?page=carrito"
+    },
+    {
+      "source": "/pedido",
+      "destination": "/api/customer-page?page=pedido"
+    },
     {
       "source": "/panel-empleado",
       "destination": "/api/admin-page"
