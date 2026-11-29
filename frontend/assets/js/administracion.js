@@ -13,7 +13,6 @@ import {modules,mutationBody} from "./admin-client.js";
   const employeeLink=document.querySelector('[data-module="empleados"] span');
   if(employeeLink)employeeLink.textContent="Mi ficha";
   const employeePanel=document.getElementById("empleados");
-  employeePanel.querySelector("h2").textContent="Mi ficha";
   employeePanel.querySelector(".admin-panel-heading p").textContent="Consulta tu propia información de empleado.";
   for(const th of employeePanel.querySelectorAll("thead th"))if(["Correo electrónico","Salario (MXN)"].includes(th.textContent.trim()))th.remove();
  }
