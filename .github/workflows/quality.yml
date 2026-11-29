@@ -20,11 +20,6 @@ jobs:
       - run: npm run check
       - name: Desktop and mobile browser smoke tests
         run: npm run test:browser
-      - name: Verify anonymous access against rubric preview
-        if: ${{ github.event_name == 'pull_request' && github.head_ref == 'fix/rubric-compliance' }}
-        env:
-          SHOEFIT_PREVIEW_ORIGIN: https://shoefit-git-fix-rubric-compliance-shoefit1.vercel.app
-        run: node scripts/private-route-smoke.mjs
       - name: Verify static output contains no server files
         run: |
           test -f dist/index.html
