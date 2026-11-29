@@ -19,3 +19,39 @@ test("registered staff may read employees and operate products, but cannot mutat
  test("order list embeds only customer names for administrator and employee",async()=>{for(const role of ["administrador","empleado"]){const record={id_pedido:123,id_cliente:31,cliente:{usuario:{nombre:"Ana",ap:"Pérez",am:"López"}}};const r=await manage(req("/api/admin?module=pedidos"),transport(role,path=>{const u=new URL(path,"https://example.com");if(u.pathname.endsWith("/empleado"))return Response.json([{id_empleado:5}]);assert.equal(u.pathname,"/rest/v1/pedido");assert.equal(u.searchParams.get("select"),"id_pedido,id_cliente,estado,costo,creado_en,cliente!pedido_id_cliente_fkey(usuario!cliente_id_doe_fkey(nombre,ap,am))");return Response.json([record]);}));assert.deepEqual((await r.json()).data,[record]);}});
 
 test("client list embeds only linked user names for both staff roles",async()=>{for(const role of ["administrador","empleado"]){const record={id_cliente:31,id_doe:36,usuario:{nombre:"Ana",ap:"Pérez",am:"López"}};const r=await manage(req("/api/admin?module=clientes"),transport(role,path=>{const u=new URL(path,"https://example.com");if(u.pathname.endsWith("/empleado"))return Response.json([{id_empleado:5}]);assert.equal(u.pathname,"/rest/v1/cliente");assert.equal(u.searchParams.get("select"),"id_cliente,id_doe,calle,numero,colonia,cp,talla,usuario!cliente_id_doe_fkey(nombre,ap,am)");return Response.json([record]);}));assert.deepEqual((await r.json()).data,[record]);}});
+
+
+test("employees see only their own employee record without salary or colleague email",async()=>{
+ const own={id_empleado:5,id_doe:7,genero:"",puesto:"Ventas",usuario:{nombre:"Empleado",ap:"Prueba",am:""}};
+ const response=await manage(req("/api/admin?module=empleados"),transport("empleado",path=>{
+  const u=new URL(path,"https://example.com");
+  assert.equal(u.pathname,"/rest/v1/empleado");
+  if(u.searchParams.get("select")==="id_empleado")return Response.json([{id_empleado:5}]);
+  assert.equal(u.searchParams.get("id_doe"),"eq.7");
+  assert.equal(u.searchParams.get("select"),"id_empleado,id_doe,genero,puesto,usuario!empleado_id_doe_fkey(nombre,ap,am)");
+  assert.doesNotMatch(u.searchParams.get("select"),/salario|mail/);
+  return Response.json([own]);
+ }));
+ assert.deepEqual((await response.json()).data,[own]);
+});
+
+test("only administrators read salary through the guarded employee RPC",async()=>{
+ const employee={id_empleado:5,id_doe:7,genero:"",puesto:"Ventas",salario:12000,usuario:{nombre:"Empleado",ap:"Prueba",am:"",mail:"employee@example.com"}};
+ const response=await manage(req("/api/admin?module=empleados&page=2"),transport("administrador",(path,options)=>{
+  const u=new URL(path,"https://example.com");
+  assert.equal(u.pathname,"/rest/v1/rpc/shoefit_admin_empleados");
+  assert.equal(options.method,"POST");
+  assert.deepEqual(JSON.parse(options.body),{p_id:null,p_offset:50,p_limit:51});
+  return Response.json([employee]);
+ }));
+ assert.deepEqual((await response.json()).data,[employee]);
+});
+
+test("employees may read customer records but cannot mutate them through the API",async()=>{
+ const staff=transport("empleado",path=>{
+  const u=new URL(path,"https://example.com");
+  if(u.pathname.endsWith("/empleado"))return Response.json([{id_empleado:5}]);
+  throw Error("unexpected database write");
+ });
+ await assert.rejects(manage(req("/api/admin?module=clientes&id=31","PATCH",{calle:"Nueva calle"}),staff),{code:"forbidden"});
+});
