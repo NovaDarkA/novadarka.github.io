@@ -74,6 +74,13 @@ export async function manage(req,request=createSupabaseTransport()){
   },token));
   return json({data:result.slice(0,50),page:Number(page),hasMore:result.length>50});
  }
+ if(req.method==="GET"&&key==="usuarios"&&profile.rolez==="administrador"){
+  const result=await rows(await request("/rest/v1/rpc/shoefit_admin_usuarios",{
+   method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({p_offset:(Number(page)-1)*50,p_limit:51})
+  },token));
+  return json({data:result.slice(0,50),page:Number(page),hasMore:result.length>50});
+ }
  let query;
  if(key==="empleados"&&profile.rolez==="empleado"){
   query=new URLSearchParams({select:"id_empleado,id_doe,genero,puesto,usuario!empleado_id_doe_fkey(nombre,ap,am)",id_doe:"eq."+profile.id_user});
@@ -88,7 +95,6 @@ export async function manage(req,request=createSupabaseTransport()){
   if(key==="clientes")query.set("select",query.get("select")+",usuario!cliente_id_doe_fkey(nombre,ap,am)");
   if(key==="pedidos")query.set("select",query.get("select")+",cliente!pedido_id_cliente_fkey(usuario!cliente_id_doe_fkey(nombre,ap,am))");
   if(key==="ventas"||key==="variantes"){const fk=key==="ventas"?"venta_id_producto_fkey":"producto_variante_id_producto_fkey";query.set("select",query.get("select")+",producto!"+fk+"(nom_prod)");}
-  if(key==="usuarios"&&profile.rolez==="administrador")query.set("select",query.get("select")+",mail");
   query.set("order",module.id+".asc");query.set("limit",identifier===null?"51":"1");query.set("offset",identifier===null?String((Number(page)-1)*50):"0");
   const result=await rows(await request("/rest/v1/"+module.table+"?"+query,{},token));
   return json({data:result.slice(0,50),page:Number(page),hasMore:result.length>50});
