@@ -1,7 +1,7 @@
 // Server-render protected customer pages only after validating the HttpOnly session cookie.
- // @ts-ignore Node built-in provided by Vercel's Node.js runtime.
+// @ts-ignore Node built-in provided by Vercel's Node.js runtime.
 import {readFile} from "node:fs/promises";
- // @ts-ignore Node built-in provided by Vercel's Node.js runtime.
+// @ts-ignore Node built-in provided by Vercel's Node.js runtime.
 import {resolve} from "node:path";
 import {HttpError} from "../lib/http.js";
 import {createSupabaseTransport} from "./supabase-transport.js";
@@ -14,7 +14,10 @@ const pages=Object.freeze({
  pedido:{file:"frontend/pages/compra/pedido.html",name:"pedido.html"}
 });
 const runtime=/** @type {{process:{cwd:()=>string}}} */(/** @type {unknown} */(globalThis));
-const redirect=location=>new Response(null,{status:303,headers:{Location:location,"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});
+/** @param {string} location */
+function redirect(location){
+ return new Response(null,{status:303,headers:{Location:location,"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});
+}
 /** @param {Request} req @param {ReturnType<typeof createSupabaseTransport>} [request] @param {typeof readFile} [read] */
 export async function serveCustomerPage(req,request=createSupabaseTransport(),read=readFile){
  const key=new URL(req.url).searchParams.get("page")||"";
@@ -32,10 +35,10 @@ export async function serveCustomerPage(req,request=createSupabaseTransport(),re
   read(resolve(root,"frontend/components/header.html"),"utf8")
  ]);
  let html=source.replace("<!-- SHARED_HEADER -->",renderHeader(header,page.name));
- html=html.replace(/href="\\/?index\\.html(?:#inicio)?"/g,'href="/"').replace(/href="\\/?index\\.html#/g,'href="/#');
- html=html.replace(/(href|action)="\\/?(coleccion|sorprendeme|carrito|pedido|login|registro|cuenta|recuperar|administracion|informacion|404)\\.html(?=["?#])/g,'$1="/$2').replace(/(url=)\\/?(coleccion|login|sorprendeme)\\.html(?=")/g,'$1/$2');
- html=html.replace(/(href|src)="((?:css|js)\\/[^"?]+\\.(?:css|js))"/g,'$1="$2?v=20261126-20"');
- html=html.replace("</head>",'<script type="module" src="/js/language.js?v=20261126-20"></script>\\n</head>');
+ html=html.replace(/href="\/?index\.html(?:#inicio)?"/g,'href="/"').replace(/href="\/?index\.html#/g,'href="/#');
+ html=html.replace(/(href|action)="\/?(coleccion|sorprendeme|carrito|pedido|login|registro|cuenta|recuperar|administracion|informacion|404)\.html(?=["?#])/g,'$1="/$2').replace(/(url=)\/?(coleccion|login|sorprendeme)\.html(?=")/g,'$1/$2');
+ html=html.replace(/(href|src)="((?:css|js)\/[^"?]+\.(?:css|js))"/g,'$1="$2?v=20261126-20"');
+ html=html.replace("</head>",'<script type="module" src="/js/language.js?v=20261126-20"></script>\n</head>');
  return new Response(html,{headers:{
   "Content-Type":"text/html; charset=utf-8",
   "Cache-Control":"private, no-store",
