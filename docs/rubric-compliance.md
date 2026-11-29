@@ -31,8 +31,8 @@ No se asignan porcentajes de calificación escolar. La calificación corresponde
 La migración `20261129000000_shoefit_employee_data_access_hardening.sql`:
 
 - limita al empleado a su propia ficha;
-- revoca la lectura directa de la columna `salario` para `authenticated`;
-- entrega salario y datos de otros empleados únicamente mediante `shoefit_admin_empleados`, que comprueba que el solicitante sea administrador;
+- revoca la lectura directa de `salario`, correos y UUIDs de Auth para `authenticated`;
+- entrega salarios y correos únicamente mediante `shoefit_admin_empleados` y `shoefit_admin_usuarios`, que comprueban el rol de administrador;
 - permite al empleado consultar clientes en modo lectura;
 - elimina la política de escritura general de empleados sobre clientes;
 - conserva las operaciones de empleados en productos, proveedores, ventas e inventario.
