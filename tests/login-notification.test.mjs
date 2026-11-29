@@ -11,7 +11,8 @@ test("optional Brevo transport sends only to the authenticated recipient",async(
 test("unconfigured Brevo or unknown provider never falls back silently",async()=>{const never=()=>{throw Error("unexpected transport");};assert.equal(await notifyLogin("customer@gmail.com",{...env,SHOEFIT_EMAIL_PROVIDER:"brevo"},never),"skipped");assert.equal(await notifyLogin("customer@gmail.com",{...env,SHOEFIT_EMAIL_PROVIDER:"unknown"},never),"failed");});
 
 test("login response reports when the notification provider is not configured",async()=>{
- const response=await login(req(),async path=>path.includes("grant_type")?Response.json({access_token:"abc.def.ghi",user:{id:"12345678-1234-1234-1234-123456789abc",email:"verified@example.com"}}):Response.json([{rolez:"cliente"}]),async()=>"skipped");
+ const request=new Request("https://example.com/api/login",{method:"POST",headers:{origin:"https://example.com","content-type":"application/json"},body:JSON.stringify({email:"input@example.com",password:"sample-pass"})});
+ const response=await login(request,async path=>path.includes("grant_type")?Response.json({access_token:"abc.def.ghi",user:{id:"12345678-1234-1234-1234-123456789abc",email:"verified@example.com"}}):Response.json([{rolez:"cliente"}]),async()=>"skipped");
  assert.equal(response.status,200);
  assert.equal((await response.json()).notification,"skipped");
 });
