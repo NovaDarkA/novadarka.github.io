@@ -13,8 +13,8 @@ try{
  for(const asset of ["css","js","img"])assert.ok(entries.includes(asset),"Missing public asset directory: "+asset);
  const config=JSON.parse(await readFile("vercel.json","utf8"));
  const routes=new Map(config.rewrites.map(r=>[r.source,r.destination]));
- for(const [route,page] of [["/cuenta","cuenta"],["/carrito","carrito"],["/pedido","pedido"]])assert.equal(routes.get(route),"/api/customer-page?page="+page);
- assert.equal(config.functions["api/customer-page.ts"].includeFiles,"frontend/**/*.html");
+ for(const [route,page] of [["/cuenta","cuenta"],["/carrito","carrito"],["/pedido","pedido"]])assert.equal(routes.get(route),"/api/admin-page?page="+page);
+ assert.equal(config.functions["api/admin-page.ts"].includeFiles,"frontend/**/*.html");
  console.log("Protected build verified: account, cart, order and administration HTML are not public static files.");
 }finally{
  build();
