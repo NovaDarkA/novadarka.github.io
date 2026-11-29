@@ -116,4 +116,93 @@ $$;
 revoke all on function public.shoefit_admin_empleados(integer,integer,integer) from public,anon,authenticated;
 grant execute on function public.shoefit_admin_empleados(integer,integer,integer) to authenticated;
 
+
+-- Restrict direct user-table reads to names and role metadata. Email addresses and Auth UUIDs
+-- are available only through functions that return the caller's own profile or verify admin.
+revoke select on public.usuario from authenticated;
+grant select (id_user,nombre,ap,am,rolez) on public.usuario to authenticated;
+
+create or replace function shoefit_private.mi_perfil()
+returns table (
+  id_user integer,
+  nombre character varying,
+  ap character varying,
+  am character varying,
+  mail character varying,
+  rolez character varying
+)
+language sql stable security definer set search_path=''
+as $
+  select u.id_user,u.nombre,u.ap,u.am,u.mail,u.rolez
+  from public.usuario u
+  where u.auth_id=(select auth.uid())
+  limit 1;
+$;
+revoke all on function shoefit_private.mi_perfil() from public,anon,authenticated;
+grant execute on function shoefit_private.mi_perfil() to authenticated;
+
+create or replace function public.shoefit_mi_perfil()
+returns table (
+  id_user integer,
+  nombre character varying,
+  ap character varying,
+  am character varying,
+  mail character varying,
+  rolez character varying
+)
+language sql stable security invoker set search_path=''
+as $
+  select * from shoefit_private.mi_perfil();
+$;
+revoke all on function public.shoefit_mi_perfil() from public,anon,authenticated;
+grant execute on function public.shoefit_mi_perfil() to authenticated;
+
+create or replace function shoefit_private.listar_usuarios_admin(
+  p_offset integer default 0,
+  p_limit integer default 51
+)
+returns table (
+  id_user integer,
+  nombre character varying,
+  ap character varying,
+  am character varying,
+  mail character varying,
+  rolez character varying
+)
+language plpgsql stable security definer set search_path=''
+as $
+begin
+  if not (select shoefit_private.es_administrador()) then
+    raise exception using errcode='42501',message='forbidden';
+  end if;
+  return query
+    select u.id_user,u.nombre,u.ap,u.am,u.mail,u.rolez
+    from public.usuario u
+    order by u.id_user
+    limit least(greatest(coalesce(p_limit,51),1),51)
+    offset greatest(coalesce(p_offset,0),0);
+end;
+$;
+revoke all on function shoefit_private.listar_usuarios_admin(integer,integer) from public,anon,authenticated;
+grant execute on function shoefit_private.listar_usuarios_admin(integer,integer) to authenticated;
+
+create or replace function public.shoefit_admin_usuarios(
+  p_offset integer default 0,
+  p_limit integer default 51
+)
+returns table (
+  id_user integer,
+  nombre character varying,
+  ap character varying,
+  am character varying,
+  mail character varying,
+  rolez character varying
+)
+language sql stable security invoker set search_path=''
+as $
+  select * from shoefit_private.listar_usuarios_admin(p_offset,p_limit);
+$;
+revoke all on function public.shoefit_admin_usuarios(integer,integer) from public,anon,authenticated;
+grant execute on function public.shoefit_admin_usuarios(integer,integer) to authenticated;
+
 notify pgrst,'reload schema';
