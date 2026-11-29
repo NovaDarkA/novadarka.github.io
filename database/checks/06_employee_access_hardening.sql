@@ -1,5 +1,5 @@
 -- Disposable PostgreSQL only. Exercises the employee access matrix after
--- database/drafts/06_employee_access_hardening.sql has been applied.
+-- supabase/migrations/20261129000000_shoefit_employee_data_access_hardening.sql has been applied.
 do $test$
 declare
   emp_a uuid:=gen_random_uuid(); emp_b uuid:=gen_random_uuid();
@@ -38,6 +38,14 @@ begin
     execute 'select salario from public.empleado';
     raise exception 'FAIL employee read salary succeeded';
   exception when insufficient_privilege then null; end;
+  if has_column_privilege('authenticated','public.usuario','mail','select') then raise exception 'FAIL user email column still directly selectable'; end if;
+  if has_column_privilege('authenticated','public.usuario','auth_id','select') then raise exception 'FAIL Auth UUID column still directly selectable'; end if;
+  begin
+    execute 'select mail from public.usuario';
+    raise exception 'FAIL employee read user emails directly succeeded';
+  exception when insufficient_privilege then null; end;
+  select count(*) into n from public.shoefit_mi_perfil() where mail=emp_a::text||'@test.invalid';
+  if n<>1 then raise exception 'FAIL employee own profile RPC did not return own email'; end if;
   select count(*) into n from public.usuario where rolez='empleado';
   if n<>1 then raise exception 'FAIL other employee user row visible'; end if;
   select count(*) into n from public.usuario where rolez='cliente';
@@ -74,6 +82,11 @@ begin
   select count(*) into n from public.shoefit_admin_empleados() where salario=1500;
   if n<>1 then raise exception 'FAIL administrator employee salary RPC result'; end if;
   if exists(select 1 from public.shoefit_admin_empleados() where usuario->>'mail' is null) then raise exception 'FAIL admin employee mail projection'; end if;
+  if exists(select 1 from public.shoefit_admin_usuarios() where mail is null) then raise exception 'FAIL admin user mail projection'; end if;
+  begin
+    execute 'select mail from public.usuario';
+    raise exception 'FAIL administrator direct user email read succeeded';
+  exception when insufficient_privilege then null; end;
   execute 'reset role';
 
   raise exception using errcode='P9999',message='EMPLOYEE_ACCESS_TESTS_PASSED';
@@ -82,4 +95,4 @@ begin
  end;
 end;
 $test$;
-select 'OK: employee own-profile, salary denial, colleague isolation, client read-only and admin employee RPC' as resultado;
+select 'OK: employee own-profile, salary/email denial, colleague isolation, client read-only and guarded admin RPCs' as resultado;
