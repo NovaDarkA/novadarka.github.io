@@ -32,7 +32,7 @@ Repositorio: https://github.com/NovaDarkA/novadarka.github.io
 - Módulos: productos, clientes, ventas, empleados, proveedores, inventario y pedidos.
 - El panel consulta los registros mediante `GET /api/admin` y las operaciones se validan en el backend antes de llegar a Supabase.
 - El administrador conserva la gestión de empleados y sus datos salariales mediante una función SQL protegida.
-- Los empleados pueden operar los módulos de productos, proveedores, ventas e inventario; consultan clientes en modo lectura y únicamente su propia ficha de empleado. No pueden leer salarios ni modificar registros de empleados o clientes.
+- Los empleados pueden operar los módulos de productos, proveedores, ventas e inventario; consultan clientes en modo lectura y únicamente su propia ficha de empleado. No pueden leer salarios, correos de otros usuarios ni modificar registros de empleados o clientes.
 - Los pedidos se consultan y sus estados se actualizan mediante operaciones autorizadas.
 
 ## Base de datos
