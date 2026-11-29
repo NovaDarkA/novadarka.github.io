@@ -82,7 +82,7 @@ export const regularPages = pages.filter(page=>page.sharedHeader||page.name==="a
 /** @param {string} template @param {string} page */
 export function renderHeader(template,page){
   let result=template.trim();
-  /** @type {Record<string,string[]>} */
+  /** @type {Record<string,[string,string]>} */
   const activeByPage={
     "coleccion.html":['href="/coleccion">Colección Martin Dingman','href="/coleccion" aria-current="page">Colección Martin Dingman'],
     "login.html":['href="/login">Iniciar sesión','href="/login" aria-current="page">Iniciar sesión'],
@@ -91,6 +91,6 @@ export function renderHeader(template,page){
     "cuenta.html":['href="/cuenta">Mi perfil','href="/cuenta" aria-current="page">Mi perfil']
   };
   const active=activeByPage[page];
-  if(active)result=result.replace(...active);
+  if(active)result=result.replace(active[0],active[1]);
   return result;
 }
