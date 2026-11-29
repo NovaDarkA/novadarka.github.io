@@ -8,6 +8,7 @@ import {createSupabaseTransport} from "./supabase-transport.js";
 import {readSession,sessionToken} from "./session.js";
 import {renderHeader} from "../../scripts/frontend-manifest.mjs";
 
+/** @type {Readonly<Record<string,{file:string,name:string}>>} */
 const pages=Object.freeze({
  cuenta:{file:"frontend/pages/cuenta/cuenta.html",name:"cuenta.html"},
  carrito:{file:"frontend/pages/compra/carrito.html",name:"carrito.html"},
