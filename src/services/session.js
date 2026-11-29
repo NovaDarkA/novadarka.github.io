@@ -37,16 +37,15 @@ export async function readSession(token,request=createSupabaseTransport()){
  if(!userResponse.ok)throw new HttpError(503,"auth_unavailable");
  const user=await userResponse.json();
  if(typeof user?.id!=="string"||!/^[0-9a-f-]{36}$/i.test(user.id))throw new HttpError(401,"unauthenticated");
- return readProfile(user.id,token,request);
+ return readProfile(token,request);
 }
-/** @param {string} userId @param {string} token @param {ReturnType<typeof createSupabaseTransport>} request */
-async function readProfile(userId,token,request){
- const params=new URLSearchParams({select:"id_user,nombre,ap,am,mail,rolez",auth_id:"eq."+userId,limit:"1"});
- const response=await request("/rest/v1/usuario?"+params.toString(),{},token);
+/** @param {string} token @param {ReturnType<typeof createSupabaseTransport>} request */
+async function readProfile(token,request){
+ const response=await request("/rest/v1/rpc/shoefit_mi_perfil",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"},token);
  if(!response.ok)throw new HttpError(503,"profile_unavailable");
  const rows=await response.json();
  const profile=Array.isArray(rows)&&rows.length===1?rows[0]:null;
- if(!profile||!["cliente","administrador","empleado"].includes(profile.rolez))throw new HttpError(403,"profile_unavailable");
+ if(!profile||!Number.isInteger(profile.id_user)||typeof profile.mail!=="string"||!["cliente","administrador","empleado"].includes(profile.rolez))throw new HttpError(403,"profile_unavailable");
  return profile;
 }
 /** @param {{rolez:string,id_user:number}} profile @param {string} token @param {ReturnType<typeof createSupabaseTransport>} [request] */
@@ -71,7 +70,7 @@ export async function login(req,request=createSupabaseTransport(),notify=notifyL
  // Do not repeat /auth/v1/user on this request; all subsequent private requests still verify it.
  const userId=result.user?.id;
  if(typeof userId!=="string"||!/^[0-9a-f-]{36}$/i.test(userId))throw new HttpError(503,"auth_unavailable");
- const profile=await readProfile(userId,result.access_token,request);
+ const profile=await readProfile(result.access_token,request);
  if(profile.rolez==="empleado"&&!await canAccessPanel(profile,result.access_token,request))throw new HttpError(403,"forbidden");
  const age=Number.isFinite(result.expires_in)?result.expires_in:3600;
  let notification="failed";
