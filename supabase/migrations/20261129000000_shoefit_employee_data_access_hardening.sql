@@ -132,12 +132,12 @@ returns table (
   rolez character varying
 )
 language sql stable security definer set search_path=''
-as $
+as $shoefit$
   select u.id_user,u.nombre,u.ap,u.am,u.mail,u.rolez
   from public.usuario u
   where u.auth_id=(select auth.uid())
   limit 1;
-$;
+$shoefit$;
 revoke all on function shoefit_private.mi_perfil() from public,anon,authenticated;
 grant execute on function shoefit_private.mi_perfil() to authenticated;
 
@@ -151,9 +151,9 @@ returns table (
   rolez character varying
 )
 language sql stable security invoker set search_path=''
-as $
+as $shoefit$
   select * from shoefit_private.mi_perfil();
-$;
+$shoefit$;
 revoke all on function public.shoefit_mi_perfil() from public,anon,authenticated;
 grant execute on function public.shoefit_mi_perfil() to authenticated;
 
@@ -170,7 +170,7 @@ returns table (
   rolez character varying
 )
 language plpgsql stable security definer set search_path=''
-as $
+as $shoefit$
 begin
   if not (select shoefit_private.es_administrador()) then
     raise exception using errcode='42501',message='forbidden';
@@ -182,7 +182,7 @@ begin
     limit least(greatest(coalesce(p_limit,51),1),51)
     offset greatest(coalesce(p_offset,0),0);
 end;
-$;
+$shoefit$;
 revoke all on function shoefit_private.listar_usuarios_admin(integer,integer) from public,anon,authenticated;
 grant execute on function shoefit_private.listar_usuarios_admin(integer,integer) to authenticated;
 
@@ -199,9 +199,9 @@ returns table (
   rolez character varying
 )
 language sql stable security invoker set search_path=''
-as $
+as $shoefit$
   select * from shoefit_private.listar_usuarios_admin(p_offset,p_limit);
-$;
+$shoefit$;
 revoke all on function public.shoefit_admin_usuarios(integer,integer) from public,anon,authenticated;
 grant execute on function public.shoefit_admin_usuarios(integer,integer) to authenticated;
 
