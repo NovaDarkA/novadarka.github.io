@@ -1,7 +1,7 @@
 import test from "node:test";import assert from "node:assert/strict";import {manage} from "../src/services/admin.js";import {myOrders} from "../src/services/orders.js";
 const uid="12345678-1234-1234-1234-123456789abc";
 const req=(path,method="GET",body,role=true)=>new Request("https://example.com"+path,{method,headers:{origin:"https://example.com","content-type":"application/json",...(role?{cookie:"__Host-shoefit_session=abc.def.ghi"}:{})},body:body===undefined?undefined:JSON.stringify(body)});
-const transport=(role,callback)=>async(path,opts,token)=>{assert.equal(token,"abc.def.ghi");if(path==="/auth/v1/user")return Response.json({id:uid});if(path.startsWith("/rest/v1/usuario?")&&path.includes("auth_id"))return Response.json([{id_user:7,rolez:role}]);return callback(path,opts);};
+const transport=(role,callback)=>async(path,opts,token)=>{assert.equal(token,"abc.def.ghi");if(path==="/auth/v1/user")return Response.json({id:uid});if(path==="/rest/v1/rpc/shoefit_mi_perfil")return Response.json([{id_user:7,nombre:"Test",mail:"test@example.com",rolez:role}]);return callback(path,opts);};
 test("admin access requires authenticated administrator",async()=>{await assert.rejects(manage(req("/api/admin?module=productos","GET",undefined,false),transport("administrador",()=>{throw Error("unreachable")})),{code:"unauthenticated"});await assert.rejects(manage(req("/api/admin?module=productos"),transport("cliente",()=>{throw Error("unreachable")})),{code:"forbidden"});});
 test("admin lists allowlisted module",async()=>{const r=await manage(req("/api/admin?module=productos&page=2"),transport("administrador",(path)=>{const u=new URL(path,"https://example.com");assert.equal(u.pathname,"/rest/v1/producto");assert.equal(u.searchParams.get("offset"),"50");return Response.json([{id_producto:2}]);}));assert.deepEqual((await r.json()).data,[{id_producto:2}]);});
 test("admin rejects arbitrary table and role fields",async()=>{const no=transport("administrador",()=>{throw Error("unreachable")});await assert.rejects(manage(req("/api/admin?module=auth.users"),no),{code:"invalid_module"});await assert.rejects(manage(req("/api/admin?module=productos","POST",{rolez:"administrador"}),no),{code:"unknown_field"});await assert.rejects(manage(req("/api/admin?module=usuarios&id=3","PATCH",{rolez:"administrador"}),no),{code:"read_only_module"});});
@@ -54,4 +54,30 @@ test("employees may read customer records but cannot mutate them through the API
   throw Error("unexpected database write");
  });
  await assert.rejects(manage(req("/api/admin?module=clientes&id=31","PATCH",{calle:"Nueva calle"}),staff),{code:"forbidden"});
+});
+
+
+test("administrators list user emails only through the guarded users RPC",async()=>{
+ const record={id_user:36,nombre:"Ana",ap:"Pérez",am:"López",mail:"ana@example.com",rolez:"cliente"};
+ const response=await manage(req("/api/admin?module=usuarios&page=2"),transport("administrador",(path,options)=>{
+  const u=new URL(path,"https://example.com");
+  assert.equal(u.pathname,"/rest/v1/rpc/shoefit_admin_usuarios");
+  assert.equal(options.method,"POST");
+  assert.deepEqual(JSON.parse(options.body),{p_offset:50,p_limit:51});
+  return Response.json([record]);
+ }));
+ assert.deepEqual((await response.json()).data,[record]);
+});
+
+test("employees list customer names without requesting email columns",async()=>{
+ const record={id_user:36,nombre:"Ana",ap:"Pérez",am:"López"};
+ const response=await manage(req("/api/admin?module=usuarios"),transport("empleado",path=>{
+  const u=new URL(path,"https://example.com");
+  if(u.pathname.endsWith("/empleado"))return Response.json([{id_empleado:5}]);
+  assert.equal(u.pathname,"/rest/v1/usuario");
+  assert.equal(u.searchParams.get("select"),"id_user,nombre,ap,am");
+  assert.doesNotMatch(u.searchParams.get("select"),/mail|auth_id/);
+  return Response.json([record]);
+ }));
+ assert.deepEqual((await response.json()).data,[record]);
 });
