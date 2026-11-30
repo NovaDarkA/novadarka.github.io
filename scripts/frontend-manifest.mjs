@@ -79,15 +79,18 @@ export const pages = [
 export const assets = ["css","js","img"];
 export const headerPages = pages.filter(page=>page.sharedHeader).map(page=>page.name);
 export const regularPages = pages.filter(page=>page.sharedHeader||page.name==="administracion.html").map(page=>page.name);
+/** @param {string} template @param {string} page */
 export function renderHeader(template,page){
   let result=template.trim();
-  const active={
+  /** @type {Record<string,[string,string]>} */
+  const activeByPage={
     "coleccion.html":['href="/coleccion">Colección Martin Dingman','href="/coleccion" aria-current="page">Colección Martin Dingman'],
     "login.html":['href="/login">Iniciar sesión','href="/login" aria-current="page">Iniciar sesión'],
     "registro.html":['href="/registro">Crear cuenta','href="/registro" aria-current="page">Crear cuenta'],
     "carrito.html":['href="/carrito" aria-label="Carrito" class="action-icon"','href="/carrito" aria-label="Carrito" class="action-icon" aria-current="page"'],
     "cuenta.html":['href="/cuenta">Mi perfil','href="/cuenta" aria-current="page">Mi perfil']
-  }[page];
-  if(active)result=result.replace(...active);
+  };
+  const active=activeByPage[page];
+  if(active)result=result.replace(active[0],active[1]);
   return result;
 }

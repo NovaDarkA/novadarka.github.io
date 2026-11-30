@@ -4,10 +4,22 @@
   "outputDirectory": "dist",
   "functions": {
     "api/admin-page.ts": {
-      "includeFiles": "frontend/pages/administracion/administracion.html"
+      "includeFiles": "frontend/**/*.html"
     }
   },
   "rewrites": [
+    {
+      "source": "/cuenta",
+      "destination": "/api/admin-page?page=cuenta"
+    },
+    {
+      "source": "/carrito",
+      "destination": "/api/admin-page?page=carrito"
+    },
+    {
+      "source": "/pedido",
+      "destination": "/api/admin-page?page=pedido"
+    },
     {
       "source": "/panel-empleado",
       "destination": "/api/admin-page"
