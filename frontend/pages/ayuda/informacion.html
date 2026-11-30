@@ -31,7 +31,8 @@
       <aside class="info-sidebar"><p class="info-kicker">NAVEGACIÓN</p><nav aria-label="Temas de información"><a href="#history">Historia, misión y visión<span aria-hidden="true">›</span></a><a href="#technology">Tecnología<span aria-hidden="true">›</span></a><a href="#jobs">Ofertas de empleo<span aria-hidden="true">›</span></a><a href="#values">Valores<span aria-hidden="true">›</span></a><a href="#contact">Contacto<span aria-hidden="true">›</span></a><a href="#faq">Preguntas frecuentes<span aria-hidden="true">›</span></a><a href="#guide">Guía de compra<span aria-hidden="true">›</span></a></nav><a class="cart-primary" href="/coleccion">Explorar colección</a></aside>
       <div class="info-content">
         <section class="info-section" id="history"><p class="info-kicker">01 / SOBRE NOSOTROS</p><h2>Historia, misión y visión</h2><p>Información institucional pendiente de confirmación por el equipo del proyecto.</p><div class="info-grid"><article class="info-mini"><h3>Historia</h3><p>Contenido oficial por incorporar.</p></article><article class="info-mini"><h3>Misión</h3><p>Contenido oficial por incorporar.</p></article><article class="info-mini"><h3>Visión</h3><p>Contenido oficial por incorporar.</p></article></div></section>
-        <section class="info-section" id="technology"><p class="info-kicker">02 / TECNOLOGÍA</p><h2>Tecnología</h2><p>La interfaz actual utiliza HTML, CSS y JavaScript, con navegación adaptable y almacenamiento local para el carrito y favoritos.</p><div class="info-tags"><span>HTML</span><span>CSS</span><span>JavaScript</span></div><p class="info-note">La base de datos, autenticación y operaciones del servidor todavía no están conectadas.</p></section>
+        <section class="info-section" id="technology"><p class="info-kicker">02 / TECNOLOGÍA</p><h2>Tecnología</h2><p>La interfaz utiliza HTML, CSS y JavaScript. El catálogo consulta los productos registrados en la base de datos de Shoefit mediante su API.</p><div class="info-tags"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Supabase</span></div><p class="info-note">Los productos que aparecen a continuación se cargan desde la base de datos en tiempo de ejecución.</p></section>
+        <section class="info-section" id="database-catalog"><p class="info-kicker">03 / CATÁLOGO EN VIVO</p><h2>Productos registrados</h2><p>Esta lista se obtiene directamente del catálogo de Shoefit.</p><p id="database-products-status" class="info-note" role="status" aria-live="polite">Consultando productos…</p><div class="info-grid" id="database-products-list"></div></section>
         <section class="info-section" id="jobs"><p class="info-kicker">03 / EMPLEO</p><h2>Ofertas de empleo</h2><div class="info-empty"><strong>No hay vacantes publicadas</strong><p>Este apartado está preparado para mostrar oportunidades cuando el equipo proporcione información oficial.</p></div></section>
         <section class="info-section" id="values"><p class="info-kicker">04 / IDENTIDAD</p><h2>Valores</h2><p>Los valores oficiales de Shoefit están pendientes de definición. Esta sección queda preparada para incorporarlos.</p></section>
         <section class="info-section" id="contact"><p class="info-kicker">05 / CONTACTO</p><h2>Contacto</h2><p>Los medios de contacto requieren confirmación antes de habilitarlos.</p><div class="info-grid"><article class="info-mini"><h3>Correo electrónico</h3><p>Por confirmar</p></article><article class="info-mini"><h3>Teléfono</h3><p>Por confirmar</p></article><article class="info-mini"><h3>Horario de atención</h3><p>Por confirmar</p></article></div><a class="info-text-link" href="#faq">Consultar preguntas frecuentes</a></section>
@@ -47,6 +48,35 @@
     </div>
   </main>
   <footer class="info-footer"><span>Shoefit · Información y ayuda</span><a href="/">Volver a la tienda</a></footer>
+
+  <script type="module">
+    const status = document.getElementById("database-products-status");
+    const list = document.getElementById("database-products-list");
+    try {
+      const response = await fetch("/api/products", { headers: { Accept: "application/json" }, cache: "no-store" });
+      if (!response.ok) throw new Error("No se pudo consultar el catálogo.");
+      const result = await response.json();
+      const products = Array.isArray(result?.data) ? result.data : [];
+      if (!products.length) throw new Error("No hay productos disponibles para mostrar.");
+      status.textContent = products.length + " productos cargados desde la base de datos.";
+      for (const product of products) {
+        const card = document.createElement("article");
+        card.className = "info-mini";
+        const name = document.createElement("h3");
+        name.textContent = product.nom_prod || "Producto";
+        const brand = document.createElement("p");
+        brand.textContent = "Marca: " + (product.marca || "No especificada");
+        const category = document.createElement("p");
+        category.textContent = "Categoría: " + (product.tipo_prod || "No especificada");
+        const price = document.createElement("p");
+        price.textContent = product.precio == null ? "Precio por confirmar" : new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(Number(product.precio));
+        card.append(name, brand, category, price);
+        list.append(card);
+      }
+    } catch (error) {
+      status.textContent = "No fue posible cargar los productos desde la base de datos. Intenta actualizar la página.";
+    }
+  </script>
   <script>document.documentElement.classList.add("js");</script>
 </body>
 </html>
