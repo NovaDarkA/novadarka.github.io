@@ -1,7 +1,7 @@
 name: Shoefit quality
 on:
   push:
-    branches: [main, develop/shoefit-fullstack]
+    branches: [main]
   pull_request:
     branches: [main]
 permissions:
@@ -27,6 +27,3 @@ jobs:
           test ! -e dist/api
           test ! -e dist/src
           test ! -e dist/.env.example
-      - name: Verify anonymous access to development preview
-        if: ${{ always() && github.ref == 'refs/heads/develop/shoefit-fullstack' }}
-        run: node scripts/public-preview-smoke.mjs

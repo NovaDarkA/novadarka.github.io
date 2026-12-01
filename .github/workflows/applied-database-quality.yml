@@ -1,7 +1,7 @@
 name: Shoefit applied database quality
 on:
   push:
-    branches: [main, develop/shoefit-fullstack]
+    branches: [main]
     paths: ['supabase/migrations/**','database/checks/**','database/tests/applied-*','.github/workflows/applied-database-quality.yml']
   pull_request:
     branches: [main]
