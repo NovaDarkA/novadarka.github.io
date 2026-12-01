@@ -65,6 +65,6 @@ export async function deleteProfile(req,request=createSupabaseTransport()){
   if(outcome?.status!=="account_deleted")throw new HttpError(503,"deletion_unavailable");
   deleted=true;return json({status:"account_deleted"},200,{"Set-Cookie":sessionCookie("",0)});
  }finally{
-  if(!deleted){try{await request("/auth/v1/logout?scope=local",{method:"POST"},fresh);}catch{/* fresh session is never exposed */}}
+  if(!deleted){try{await request("/auth/v1/logout?scope=local",{method:"POST"},fresh);}catch{}}
  }
 }

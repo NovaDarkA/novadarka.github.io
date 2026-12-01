@@ -67,8 +67,6 @@ export async function login(req,request=createSupabaseTransport(),notify=notifyL
  if(!response.ok)throw new HttpError(503,"auth_unavailable");
  const result=await response.json();
  if(typeof result?.access_token!=="string"||!/^[-\w]+\.[-\w]+\.[-\w]+$/.test(result.access_token)||result.access_token.length>=3800)throw new HttpError(503,"auth_unavailable");
- // The successful password grant already returns the verified user.
- // Do not repeat /auth/v1/user on this request; all subsequent private requests still verify it.
  const userId=result.user?.id;
  if(typeof userId!=="string"||!/^[0-9a-f-]{36}$/i.test(userId))throw new HttpError(503,"auth_unavailable");
  const profile=await readProfile(userId,result.access_token,request);
@@ -84,7 +82,6 @@ export async function register(req,request=createSupabaseTransport()){
  if(response.status===429)throw new HttpError(429,"try_later");
  if(!response.ok)throw new HttpError(response.status>=500?503:400,"registration_unavailable");
  const result=await response.json();
- // When email confirmation is disabled, Supabase returns a session. Never expose its tokens.
  if(typeof result?.access_token==="string"&&result.access_token.length>0)return json({status:"account_created"},201);
  return json({status:"check_email"},202);
 }
@@ -97,6 +94,6 @@ export async function currentSession(req){
 export async function logout(req){
  requireSameOrigin(req);
  const token=sessionToken(req);
- if(token){try{await createSupabaseTransport()("/auth/v1/logout?scope=local",{method:"POST"},token);}catch{/* clear cookie even if upstream unavailable */}}
+ if(token){try{await createSupabaseTransport()("/auth/v1/logout?scope=local",{method:"POST"},token);}catch{}}
  return json({status:"ok"},200,{"Set-Cookie":sessionCookie("",0)});
 }

@@ -1,4 +1,3 @@
--- Dedicated test database only. All temporary records are rolled back.
 do $test$
 declare
  a uuid:=gen_random_uuid(); b uuid:=gen_random_uuid(); e uuid:=gen_random_uuid(); adm uuid:=gen_random_uuid();

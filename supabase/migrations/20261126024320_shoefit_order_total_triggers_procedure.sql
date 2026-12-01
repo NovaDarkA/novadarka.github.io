@@ -1,5 +1,3 @@
--- Validate order details and maintain order totals in the same transaction.
--- Order mutations remain restricted to the trusted service role until F5/F6.
 create function shoefit_private.validar_detalle_pedido()
 returns trigger language plpgsql security invoker set search_path = '' as $$
 declare
@@ -50,8 +48,6 @@ for each row execute function shoefit_private.validar_detalle_pedido();
 create trigger pedido_detalle_total after insert or update or delete on public.pedido_productos
 for each row execute function shoefit_private.actualizar_total_pedido();
 
--- Academic stored procedure: recalculate the total safely from actual details.
--- No client execution permission and no arbitrary input price.
 create procedure shoefit_private.recalcular_total_pedido(p_id_pedido integer)
 language plpgsql security invoker set search_path = '' as $$
 begin

@@ -1,4 +1,3 @@
--- Own customer profile edit: no role, email, identity or arbitrary customer changes.
 create function shoefit_private.actualizar_perfil_cliente(p_cambios jsonb)
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare

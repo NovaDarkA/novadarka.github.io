@@ -1,4 +1,3 @@
-// Temporary client-side draft. Server-side validation and persistence will replace it.
 export const CART_KEY="shoefit.cart.v1";
 import {PRODUCT,DEFAULT_PRODUCT_ID,getProduct,setImage,catalogAvailable} from "./products.js";
 export {PRODUCT};

@@ -1,6 +1,4 @@
 import {catalogLabel} from "./catalog-labels.js";
-// In the browser, the only product source is the public server API.
-// Node unit tests load the isolated fixture; it is never served in dist.
 export const DEFAULT_PRODUCT_ID="flexible-sneakers-gray";
 export const money=n=>n===null?"Precio por confirmar":new Intl.NumberFormat("es-MX",{style:"currency",currency:"MXN"}).format(n/100)+" MXN";
 export function mapProduct(row){

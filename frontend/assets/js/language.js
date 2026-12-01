@@ -1,4 +1,3 @@
-// UI translations. Spanish is the canonical source; English is the initial preference.
 const english=Object.fromEntries(`Idioma|Language
 Zapatos negros de piel para mujer|Black Leather Shoes for women
 Tacones medianos negros Lili 50 para mujer|Black Lili 50 medium heels for women
@@ -609,7 +608,6 @@ export function translate(value,language="en"){
  if(out===undefined)return value;
  return value.replace(/\S[\s\S]*\S|\S/,out);
 }
-// Provisional school-store delivery estimate, not a carrier commitment.
 export function deliveryEstimate(now=new Date(),language="es"){
  const parts=new Intl.DateTimeFormat("en-US",{timeZone:"America/Chihuahua",year:"numeric",month:"numeric",day:"numeric"}).formatToParts(now);
  const get=type=>Number(parts.find(part=>part.type===type).value);

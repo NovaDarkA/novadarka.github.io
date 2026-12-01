@@ -1,4 +1,4 @@
-/* FE.05 — account views, no authentication or personal data. */
+
 .account-page{max-width:1450px;margin:auto;padding:clamp(22px,4vw,56px) clamp(14px,5vw,72px) 56px}
 .account-crumb{font-size:13px;line-height:1.5}
 .account-heading{margin:18px 0 24px}

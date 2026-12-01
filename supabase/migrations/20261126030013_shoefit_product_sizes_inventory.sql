@@ -1,4 +1,3 @@
--- Product size/stock catalog: no fabricated stock. Empty until sizes are known.
 create table public.producto_variante (
   id_variante integer generated always as identity primary key,
   id_producto integer not null references public.producto(id_producto) on delete restrict,
@@ -26,11 +25,7 @@ using ((select shoefit_private.es_administrador())) with check ((select shoefit_
 create policy variante_admin_delete on public.producto_variante for delete to authenticated
 using ((select shoefit_private.es_administrador()));
 
--- Existing academic details still valid; checkout implementation must require a
--- variant and perform stock reservation atomically before exposing order writes.
 alter table public.pedido_productos add column id_variante integer;
 alter table public.pedido_productos add constraint pedido_detalle_variante_fk
 foreign key(id_producto,id_variante) references public.producto_variante(id_producto,id_variante) on delete restrict;
 create index pedido_detalle_variante_idx on public.pedido_productos(id_producto,id_variante);
-comment on table public.producto_variante is 'Configured sizes and actual available stock. Empty inventory means availability unconfirmed.';
-comment on column public.pedido_productos.id_variante is 'Nullable for legacy/manual records. Checkout must validate variant and reserve stock atomically.';

@@ -1,4 +1,4 @@
-/* Cart: reference layout from Erick's Caps, with Shoefit design tokens. */
+
 .shopping-cart{width:min(100%,1500px);margin:auto;padding:clamp(28px,4vw,64px) clamp(16px,5vw,72px) 64px;min-height:calc(100vh - 80px)}
 .cart-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:32px}
 .cart-heading h1{font-size:clamp(32px,4.5vw,64px);line-height:1.1;font-weight:500;margin-bottom:12px}
@@ -43,7 +43,7 @@
 .product-select{display:flex;align-items:center;justify-content:center;text-align:center;background:#fdffb7;color:var(--ink);border:1px solid #c4bf83;border-radius:6px;padding:8px 6px;min-height:36px;margin-top:12px;font:500 clamp(11px,1.1vw,16px)/1.3 var(--mono);text-decoration:none}
 .product-select:hover{background:white}.flash-card .product-select{width:100%;margin-top:auto}.flash-card .price-new{margin-bottom:12px}.best-item .product-select{margin-top:auto}.special-btn:disabled{opacity:.55;cursor:not-allowed}.special-stars[hidden],.special-icon[hidden]{display:none}
 
-/* FE.04: order review and confirmation preview. */
+
 .order-steps{display:flex;align-items:center;gap:clamp(8px,3vw,32px);flex-wrap:wrap;margin-bottom:28px;font-size:13px}
 .order-steps>a,.order-steps>span{display:inline-flex;align-items:center;gap:8px;color:#645238;text-decoration:none}
 .order-steps>a:hover{text-decoration:underline}.order-steps [aria-current=step]{color:var(--ink);font-weight:500}

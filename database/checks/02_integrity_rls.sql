@@ -1,5 +1,3 @@
--- Transaction-only fixtures; no persistent accounts, emails, products or orders.
--- Run in the dedicated Shoefit database with a privileged SQL runner.
 do $test$
 declare
   a uuid:=gen_random_uuid();
@@ -51,7 +49,6 @@ begin
     select count(*) into n from public.v_pedido_detalle where id_pedido=po and subtotal=7470;
     if n<>1 then raise exception 'FAIL joined order'; end if;
 
-    -- Anonymous public catalog and no private privileges.
     execute 'set local role anon';
     select count(*) into n from public.producto;
     if n<>4 then raise exception 'FAIL anon catalog %',n; end if;
@@ -61,7 +58,6 @@ begin
     end if;
     execute 'reset role';
 
-    -- Authenticated customer sees only own records; no administrative writes.
     perform set_config('request.jwt.claim.sub',a::text,true);
     perform set_config('request.jwt.claims',json_build_object('sub',a,'role','authenticated')::text,true);
     execute 'set local role authenticated';
@@ -89,7 +85,6 @@ begin
     exception when insufficient_privilege then null; end;
     execute 'reset role';
 
-    -- Administrator CRUD across two tables, including foreign-key relationship.
     perform set_config('request.jwt.claim.sub',adm::text,true);
     perform set_config('request.jwt.claims',json_build_object('sub',adm,'role','authenticated')::text,true);
     execute 'set local role authenticated';
@@ -116,7 +111,6 @@ begin
     select costo into amount from public.pedido where id_pedido=po;
     if amount<>0 then raise exception 'FAIL delete total %',amount; end if;
 
-    -- Roll back ALL fixtures by intentionally aborting this subtransaction.
     raise exception using errcode='P9999',message='SHOEFIT_TESTS_PASSED_ROLLBACK';
   exception when sqlstate 'P9999' then
     if sqlerrm<>'SHOEFIT_TESTS_PASSED_ROLLBACK' then raise; end if;

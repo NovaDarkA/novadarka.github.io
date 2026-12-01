@@ -1,4 +1,3 @@
-// Explicit public route map. Source folders are never exposed directly.
 export const pages = [
   {
     "name": "index.html",

@@ -63,7 +63,6 @@ try {
   async function evaluate(expression){const r=await call("Runtime.evaluate",{expression,awaitPromise:true,returnByValue:true});if(r.exceptionDetails)throw new Error(JSON.stringify(r.exceptionDetails));return r.result.value;}
   await call("Page.enable");await call("Network.enable");
   await call("Page.addScriptToEvaluateOnNewDocument",{source:"try{localStorage.setItem('shoefit.language','es')}catch{}"});
-  // External fonts are intentionally excluded; check the local application without network dependencies.
   await call("Network.setBlockedURLs",{urls:["*fonts.googleapis.com/*","*fonts.gstatic.com/*"]});
   const pages=regularPages;
   for(const width of [1366,1024,820,650,390,320]){
@@ -137,7 +136,6 @@ try {
     assert.ok(missingReady,"custom 404 loaded");
     assert.equal(await evaluate("document.querySelector('.info-error-card a[href=\\\"/\\\"]')!==null&&document.documentElement.scrollWidth<=innerWidth+2"),true,"404 recovery link and layout");
   }
-  // Recovery flow against a simulated server; no real email or password changes.
   await call("Emulation.setDeviceMetricsOverride",{width:390,height:844,deviceScaleFactor:1,mobile:true});
   await call("Page.navigate",{url:origin+"/recuperar"});
   let recoveryReady=false;for(let i=0;i<100;i++){try{recoveryReady=await evaluate("location.pathname==='/recuperar' && document.readyState==='complete' && !document.querySelector('#recovery-form button[type=submit]')?.disabled");if(recoveryReady)break;}catch{}await delay(100);}
@@ -145,7 +143,6 @@ try {
   assert.equal(await evaluate("(async()=>{const form=document.querySelector('#recovery-form'),step=document.querySelector('#recovery-step'),status=document.querySelector('#recovery-status'),f=form.elements,wait=async predicate=>{for(let i=0;i<100;i++){if(predicate())return true;await new Promise(r=>setTimeout(r,50));}return false;};f.email.value='demo@example.invalid';form.requestSubmit();if(!await wait(()=>!step.hidden&&status.textContent.includes('recibirás')))return false;f.code.value='000000';f.password.value='sample-pass';f.confirmation.value='different-pass';form.requestSubmit();if(!status.textContent.includes('no coinciden'))return false;f.confirmation.value=f.password.value;form.requestSubmit();if(!await wait(()=>status.textContent.includes('inválido')))return false;f.code.value='123456';form.requestSubmit();if(!await wait(()=>status.textContent.includes('Contraseña actualizada')))return false;return step.hidden&&f.password.value===''&&f.code.value===''&&f.email.value===''&&!f.email.readOnly})()"),true,"recovery request, password mismatch, invalid code and successful reset");
   assert.equal(recoveryAttempts.length,3);assert.deepEqual(recoveryAttempts.map(x=>x.action),["request","reset","reset"]);assert.equal(recoveryAttempts[1].code,"000000");assert.equal(recoveryAttempts[2].code,"123456");
   console.log("PASS recovery form with simulated API; no real email sent");
-  // Independent authenticated checkout simulation (not a live Supabase account).
   checkoutFixture=true;
   await call("Emulation.setDeviceMetricsOverride",{width:390,height:844,deviceScaleFactor:1,mobile:true});
   await call("Page.navigate",{url:origin+"/pedido"});

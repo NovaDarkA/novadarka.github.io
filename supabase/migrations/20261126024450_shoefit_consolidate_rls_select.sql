@@ -1,4 +1,3 @@
--- Consolidate SELECT policies per role/action while retaining exactly the same access.
 alter policy usuario_propio_select on public.usuario using (
   (select auth.uid())=auth_id or (select shoefit_private.es_administrador())
 );

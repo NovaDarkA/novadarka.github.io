@@ -1,4 +1,4 @@
-/* FE.02: catalog layout, using existing Shoefit color tokens. */
+
 .catalog-page .collection-inner{max-width:1600px;margin:auto;padding:clamp(24px,4vw,56px) clamp(14px,4.5vw,72px) 56px}
 .catalog-crumb{display:flex;align-items:center;gap:10px;font-size:13px;margin-bottom:20px}
 .catalog-crumb a{text-decoration:none}.catalog-crumb a:hover{text-decoration:underline}

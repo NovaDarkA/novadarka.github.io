@@ -29,6 +29,6 @@ export async function recover(req,request=createSupabaseTransport()){
   if(!updated.ok)throw new HttpError(updated.status>=500?503:400,"password_not_updated");
   return json({status:"password_updated"},200,{"Set-Cookie":sessionCookie("",0)});
  }finally{
-  try{await request("/auth/v1/logout?scope=global",{method:"POST"},token);}catch{/* recovery token never returned to client */}
+  try{await request("/auth/v1/logout?scope=global",{method:"POST"},token);}catch{}
  }
 }

@@ -1,4 +1,3 @@
-// Translate only known catalog labels; never guess or overwrite administrator-entered text.
 const labels=Object.freeze({
  "Black Leather Shoes for women":"Zapatos negros de piel para mujer",
  "Black Lili 50 medium heels for women":"Tacones medianos negros Lili 50 para mujer",

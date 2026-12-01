@@ -1,4 +1,3 @@
--- Atomic customer checkout. No direct customer write grants, no trusted input price.
 alter table public.pedido add column checkout_key uuid;
 alter table public.pedido add constraint pedido_checkout_unique unique(id_cliente,checkout_key);
 create function shoefit_private.crear_pedido(p_key uuid,p_items jsonb)
@@ -39,7 +38,6 @@ begin
     return (select jsonb_build_object('id_pedido',id_pedido,'estado',estado,'costo',costo,'reused',true) from public.pedido where id_pedido=v_pedido);
   end if;
   insert into public.pedido(id_cliente,checkout_key) values(v_cliente,p_key) returning id_pedido into v_pedido;
-  -- Deterministic order for stock locks; failure rolls back the whole transaction.
   for v_item in select (i->>'id_variante')::integer as id_variante,(i->>'cantidad')::integer as cantidad from jsonb_array_elements(v_normal) i order by 1 loop
     select v.id_producto,v.existencias,v.activo,p.activo as producto_activo,p.precio into v_variant
       from public.producto_variante v join public.producto p on p.id_producto=v.id_producto
@@ -77,8 +75,6 @@ begin
   return jsonb_build_object('id_pedido',p_id,'estado',p_estado,'reused',false);
 end;
 $$;
--- Public RPC wrappers do not run with elevated privileges. Private functions
--- enforce the authenticated role and ownership themselves, even if called directly.
 create function public.shoefit_crear_pedido(p_key uuid,p_items jsonb)
 returns jsonb language sql security invoker set search_path='' as $$
  select shoefit_private.crear_pedido(p_key,p_items);

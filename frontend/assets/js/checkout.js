@@ -52,7 +52,6 @@ async function submit(reuse=false){
    const items=await prepareOrder(rows,getProduct);
    if(fingerprint(read())!==snapshot)throw Error("cart_changed");
    attempt={user:profile.id_user,key:crypto.randomUUID(),items,rows};
-   // Persist before the request so an interrupted response cannot cause a duplicate.
    localStorage.setItem(pendingKey(),JSON.stringify(attempt));
   }
   status.textContent="Registrando pedido…";
@@ -61,7 +60,6 @@ async function submit(reuse=false){
   if(r.status===401||r.status===403)throw Error("session_required");
   if(!r.ok)throw Error("unknown_result");
   const {data}=await r.json();if(!Number.isInteger(data?.id_pedido)||typeof data.costo!=="number"||!["pendiente","cancelado","entregado"].includes(data.estado))throw Error("unknown_result");
-  // Remove only quantities covered by the successful order, not unrelated additions.
   const remaining=subtractPurchased(read(),attempt.rows);
   localStorage.setItem(CART_KEY,JSON.stringify(remaining));localStorage.removeItem(pendingKey());
   window.dispatchEvent(new StorageEvent("storage",{key:CART_KEY}));

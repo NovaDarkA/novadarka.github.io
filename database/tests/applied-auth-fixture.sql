@@ -1,4 +1,3 @@
--- Disposable PostgreSQL CI only, not a replacement for Supabase Auth.
 create role anon nologin;
 create role authenticated nologin;
 create role service_role nologin bypassrls;

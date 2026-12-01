@@ -1,4 +1,3 @@
--- All fixtures rolled back; run only in the dedicated development database.
 do $test$
 declare
  a uuid:=gen_random_uuid(); b uuid:=gen_random_uuid(); adm uuid:=gen_random_uuid();

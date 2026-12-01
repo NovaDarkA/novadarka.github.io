@@ -1,8 +1,7 @@
 import { route,json } from "../src/lib/http.js";
 import { readSession,sessionToken,canAccessPanel } from "../src/services/session.js";
 import {serveCustomerPage} from "../src/services/customer-page.js";
-// Node runtime file access; no public copy of the protected page is deployed.
-// @ts-ignore Node built-in provided by Vercel's Node.js runtime.
+// @ts-ignore
 import {readFile} from "node:fs/promises";
 const node=globalThis as unknown as {process:{cwd:()=>string}};
 export default {fetch:route({GET:async req=>{

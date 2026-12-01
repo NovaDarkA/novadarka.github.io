@@ -1,6 +1,3 @@
--- Shoefit F3: applied initial PostgreSQL schema.
--- Apply ONLY to a new, dedicated Shoefit Supabase project.
--- Original eight entities preserved. No DROP DATABASE/TABLE or personal data.
 
 create table public.usuario (
   id_user integer generated always as identity primary key,
@@ -80,7 +77,6 @@ create table public.venta (
   creado_en timestamptz not null default now()
 );
 
--- Index each foreign-key lookup not already covered by an identity/unique index.
 create index producto_proveedor_idx on public.producto(id_proveedor);
 create index pedido_cliente_idx on public.pedido(id_cliente);
 create index detalle_pedido_cliente_idx on public.pedido_productos(id_pedido,id_cliente);
@@ -90,7 +86,6 @@ create index venta_cliente_idx on public.venta(id_cliente);
 create index venta_empleado_idx on public.venta(id_empleado);
 create index venta_producto_idx on public.venta(id_producto);
 
--- Default-deny access; enable RLS on all eight tables before any grants.
 alter table public.usuario enable row level security;
 alter table public.empleado enable row level security;
 alter table public.proveedor enable row level security;
@@ -103,12 +98,10 @@ alter table public.venta enable row level security;
 revoke all on public.usuario,public.empleado,public.proveedor,public.cliente,
   public.producto,public.pedido,public.pedido_productos,public.venta from public,anon,authenticated;
 
--- Public catalog only; the role column and private records have no client write access.
 grant select on public.producto to anon,authenticated;
 create policy producto_catalogo_select on public.producto
   for select to anon,authenticated using (activo);
 
--- Own profile is read-only until the registration/role model is verified.
 grant select on public.usuario to authenticated;
 create policy usuario_propio_select on public.usuario
   for select to authenticated using ((select auth.uid()) = auth_id);
@@ -131,5 +124,3 @@ create policy detalle_propio_select on public.pedido_productos
     exists (select 1 from public.pedido p where p.id_pedido = pedido_productos.id_pedido)
   );
 
--- All remaining grants and admin writes are deferred until tested policies exist.
--- Auth owns credentials; never store passwords in usuario.

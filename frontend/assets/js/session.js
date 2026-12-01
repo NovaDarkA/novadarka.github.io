@@ -61,7 +61,6 @@
   document.querySelectorAll("[data-session-logout]").forEach(button=>button.addEventListener("click",signOut));
   return;
  }
- // Fail closed before checking the server: visitors see exactly the two public account actions.
  showGuest();
  (async()=>{
   try{
@@ -76,7 +75,6 @@
     document.querySelector('.account-sidebar a[href="/login"]')?.remove();
    }
   }catch{
-   // The public login and registration actions remain visible if the session cannot be verified.
   }
  })();
 })();

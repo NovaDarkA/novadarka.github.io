@@ -1,4 +1,3 @@
-// Checkout resolves current variant IDs and stock before creating any order.
 export async function prepareOrder(rows,getProduct,fetcher=fetch){
  if(!Array.isArray(rows)||!rows.length||rows.length>30)throw Error("invalid_cart");
  const unique=[...new Set(rows.map(r=>r.id))];

@@ -1,4 +1,3 @@
--- Read-only catalog checks; run after applying the reviewed schema to Shoefit.
 select table_name from information_schema.tables
 where table_schema = 'public' and table_name in
 ('usuario','empleado','proveedor','cliente','producto','pedido','pedido_productos','venta')

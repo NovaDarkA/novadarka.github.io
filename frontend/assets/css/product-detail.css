@@ -1,4 +1,4 @@
-/* FE.03 product detail */
+
 .product-detail{max-width:1500px;margin:auto;padding:clamp(20px,3.5vw,52px) clamp(14px,5vw,72px) 48px}
 .product-detail .special-back{position:static;margin:0 0 20px;padding:5px 0;font-size:14px}
 .product-detail .special-inner{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,4vw,54px);padding:0}

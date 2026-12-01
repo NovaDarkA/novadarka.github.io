@@ -1,4 +1,4 @@
-/* FE.01: shared header and navigation, preserving the original Shoefit identity. */
+
 .site-header{z-index:10}
 .nav-disclosure{position:relative;min-width:0}
 .nav-disclosure>summary{list-style:none;cursor:pointer}

@@ -1,7 +1,6 @@
-// Server-render protected customer pages only after validating the HttpOnly session cookie.
-// @ts-ignore Node built-in provided by Vercel's Node.js runtime.
+// @ts-ignore
 import {readFile} from "node:fs/promises";
-// @ts-ignore Node built-in provided by Vercel's Node.js runtime.
+// @ts-ignore
 import {resolve} from "node:path";
 import {HttpError} from "../lib/http.js";
 import {createSupabaseTransport} from "./supabase-transport.js";
